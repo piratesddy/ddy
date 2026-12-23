@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Матан: тренировочный квиз</title>
+<meta name="claude:search" content="Тренировочный квиз по математическому анализу на 65 вопросов: пределы, производные, интегралы, асимптоты, дифференциальные уравнения и множества. Один вопрос за раз, сразу видно верный ответ и короткое объяснение, в конце результат и повтор ошибок. Похож на тест из учебной платформы вуза.">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#16202b; --muted:#5c6773; --line:#d9dee5;
+  --accent:#1f5fbf; --accent-ink:#ffffff; --ok:#16794a; --ok-bg:#e3f4ea; --bad:#b3261e; --bad-bg:#fbe7e5;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151b; --surface:#19212a; --ink:#e8edf2; --muted:#9aa6b2; --line:#2c3743;
+    --accent:#6ea3f0; --accent-ink:#0b1a2e; --ok:#5fd09a; --ok-bg:#12301f; --bad:#ff8f86; --bad-bg:#3a1916;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151b; --surface:#19212a; --ink:#e8edf2; --muted:#9aa6b2; --line:#2c3743;
+  --accent:#6ea3f0; --accent-ink:#0b1a2e; --ok:#5fd09a; --ok-bg:#12301f; --bad:#ff8f86; --bad-bg:#3a1916;
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 22px/1.25 Georgia,"Times New Roman",serif;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:0 0 6px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 18px}
+.q{font:500 20px/1.45 Georgia,"Times New Roman",serif;margin:0 0 18px}
+.q .m,.opt .m{font-family:Georgia,"Times New Roman",serif;white-space:nowrap}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;font:inherit;color:inherit;
+  background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:48px}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.opt .t{flex:1;font-size:18px;padding-top:1px;overflow-wrap:anywhere}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.opt.no .k{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:16px}
+.fb b{display:block;margin-bottom:2px}
+.fb.good b{color:var(--ok)} .fb.bad b{color:var(--bad)}
+.note{margin-top:10px;font-size:14px;color:var(--muted)}
+.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{font:600 16px/1 inherit;font-family:inherit;border:0;border-radius:10px;padding:14px 22px;cursor:pointer;background:var(--accent);color:var(--accent-ink);min-height:48px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.score{font:600 44px/1.1 Georgia,serif;margin:4px 0}
+.miss{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.miss li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);font-size:16px}
+.miss .a{color:var(--ok);margin-top:4px}
+.hide{display:none}
+sup,sub{font-size:.7em;line-height:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Матан: тренировочный квиз</h1>
+  <p class="sub" id="sub">65 вопросов. Ответ проверяется сразу после выбора.</p>
+  <div id="app"></div>
+</main>
+<script>
+var Q=[
+{q:"If A = {2, 3, 4, 5}, B = {4, 5, 6, 7}, C = {6, 7, 8, 9}. Find (A ∪ B) ∪ C.",
+ o:["D = {6, 7}","A = {2, 3, 6, 7, 8, 9}","B = {2, 3, 4, 5, 6, 7, 8, 9}","C = {2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 10}"],c:2,
+ e:"A ∪ B = {2, 3, 4, 5, 6, 7}. Добавляем C и получаем все числа от 2 до 9."},
+{q:"If U = {1, 3, 5, 7, 9, 11, 13}, then which of the following are subsets of U?",
+ o:["C = {1, 9, 5, 13}","A = {0}","B = {2, 4}","F = {2, 3, 4, 5}"],c:0,
+ e:"Подмножество U может содержать только элементы U. Все элементы C лежат в U."},
+{q:"Find the slant (oblique) asymptote of y = (x<sup>2</sup> + 1)/(x − 1)",
+ o:["y = 2x + 1","y = x − 1","y = 2x − 1","The function has no slant asymptote","y = x + 1"],c:4,
+ e:"(x² + 1)/(x − 1) = x + 1 + 2/(x − 1). Остаток стремится к 0, значит асимптота y = x + 1."},
+{q:"Find the slant (oblique) asymptote of y = (x<sup>3</sup> − 1)/(x<sup>2</sup> − 1)",
+ o:["y = 2x","y = x + 1","The function has no slant asymptote","y = x − 1","y = x"],c:4,
+ e:"(x³ − 1)/(x² − 1) = (x² + x + 1)/(x + 1) = x + 1/(x + 1). Значит y = x."},
+{q:"Find the slant (oblique) asymptote of y = (2x<sup>2</sup> − 3)/(x + 1)",
+ o:["y = x − 2","The function has no slant asymptote","y = x + 2","y = 2x + 2","y = 2x − 2"],c:4,
+ e:"(2x² − 3)/(x + 1) = 2x − 2 − 1/(x + 1). Асимптота y = 2x − 2."},
+{q:"What property of indefinite integrals is wrong:",
+ o:["∫ f(ax + b) dx = (1/a)·F(ax + b) + C, if F′(x) = f(x)","∫ (f + g) dx = ∫ f dx + ∫ g dx","∫ C·f(x) dx = C·∫ f(x) dx","∫ (f/g) dx = (∫ f dx)/(∫ g dx)","∫ u dv = u·v − ∫ v du"],c:3,
+ e:"Интеграл частного не равен частному интегралов. Остальные четыре свойства верны."},
+{q:"Find the indefinite integral: ∫ sin(3x<sup>2</sup> + 7)·x dx",
+ o:["−(1/6)·cos(3x² + 7) + C","cos(6x + 7)·x² + C","sin(3x + 7) + C","−(1/6)·sin(3x² + 7) + C","6·cos(3x² + 7) + C"],c:0,
+ e:"Замена u = 3x² + 7, du = 6x dx. Получается (1/6)∫ sin u du = −(1/6)·cos u + C."},
+{q:"Expand the following rational function using partial fractions: (5x − 1)/(x<sup>2</sup>(x + 2)). Don’t evaluate the undetermined coefficients A, B, C.",
+ o:["(Ax + B)/(x²(x + 2))","A/x² + B/(x + 2)","A/x + (Bx + C)/(x + 2)","A/x + B/x² + C/(x + 2)"],c:3,rec:true,
+ e:"Для множителя x² нужны слагаемые A/x и B/x², для линейного множителя (x + 2) нужно C/(x + 2)."},
+{q:"Solve the differential equation second order: y″ + y′ − 6y = 0",
+ o:["y = C₁eˣ + C₂e<sup>−6x</sup>","y = C₁e<sup>3x</sup> + C₂e<sup>−2x</sup>","y = C₁e<sup>−x</sup> + C₂e<sup>6x</sup>","y = C₁e<sup>2x</sup> + C₂e<sup>−3x</sup>"],c:3,
+ e:"Характеристическое уравнение r² + r − 6 = 0 даёт r = 2 и r = −3."},
+{q:"Find the interval where the function y = 2x<sup>2</sup> − ln x is decreasing:",
+ o:["(0; 0,5)","(0,5; +∞)","(−∞; 0)","(0; +∞)","(−∞; 0,5)"],c:0,rec:true,
+ e:"y′ = 4x − 1/x = (4x² − 1)/x. Она отрицательна при 0 < x < 0,5."},
+{q:"Find the point of inflection of the function y = x<sup>3</sup>/3 − 2x<sup>2</sup> + 3x − 9",
+ o:["(2; −25/3)","(1; −23/3)","(3; −9)","(0; −9)"],c:0,rec:true,
+ e:"y″ = 2x − 4 = 0 при x = 2, знак y″ меняется. y(2) = 8/3 − 8 + 6 − 9 = −25/3."},
+{q:"Evaluate lim<sub>x→∞</sub> (2x<sup>3</sup> − x)/(5x<sup>3</sup> + 1)",
+ o:["2/5","0","∞","2","5/2"],c:0,rec:true,
+ e:"Делим числитель и знаменатель на x³. Остаётся 2/5."},
+{q:"Evaluate lim<sub>n→∞</sub> (1 + 2/n)<sup>n</sup>",
+ o:["e","∞","2e","e²","1"],c:3,rec:true,
+ e:"(1 + 2/n)ⁿ = [(1 + 2/n)^(n/2)]², а внутренняя часть стремится к e. Предел e²."},
+{q:"Determine domain of the function: y = ln x / √(x<sup>2</sup> − 1)",
+ o:["x ∈ (1; ∞)","x ∈ (−∞; −1) ∪ (1; ∞)","x ∈ (−1; 1)","x ∈ (−∞; −1) ∪ (−1; 1)"],c:0,
+ e:"Нужны x > 0 (для ln x) и x² − 1 > 0 (корень в знаменателе). Вместе: x > 1."},
+{q:"Find the domain of the function f(x) = √(x − 1)/(x<sup>2</sup> − 16)",
+ o:["(−1, 4) ∪ (4, +∞)","[1, +∞)","[1, 4) ∪ (4, +∞)","(1, +∞)"],c:2,
+ e:"x − 1 ≥ 0 даёт x ≥ 1, а знаменатель обращается в 0 при x = 4."},
+{q:"Take derivative of the function: y = 4 sin(6x − 1)",
+ o:["y′ = 6 cos(6x − 1)","y′ = 24 sin(x − 6)","y′ = 4 cos(6x − 1)","y′ = 24 cos(6x − 1)","y′ = −24 cos(6x − 1)"],c:3,
+ e:"4·cos(6x − 1)·6 = 24·cos(6x − 1)."},
+{q:"Take derivative of the function: y = 3 sin(7x<sup>2</sup> − 1)",
+ o:["y′ = 3 cos(7x² − 1)","y′ = 3 sin(7x − 1)","y′ = −21 cos(7x² − 1)","y′ = 42x·cos(7x² − 1)","y′ = (3/7)·cos(7x − 1)"],c:3,
+ e:"3·cos(7x² − 1)·14x = 42x·cos(7x² − 1)."},
+{q:"Let f(x) = x sin x. Find f′(x).",
+ o:["cos x + sin x","sin x + x cos x","x sin x","x cos x − sin x"],c:1,
+ e:"Правило произведения: (x)′·sin x + x·(sin x)′ = sin x + x cos x."},
+{q:"Find the interval where the function y = x<sup>3</sup>/3 − 2x<sup>2</sup> + 3x − 9 is concave up:",
+ o:["(2; +∞)","(−∞; 2)","(−∞; −2)","(−2; +∞)","(−∞; +∞)"],c:0,rec:true,
+ e:"y″ = 2x − 4. Функция выпукла вниз (concave up), когда y″ > 0, то есть при x > 2."},
+{q:"Let f(x) = x ln x, x > 0. Find f′(x).",
+ o:["ln x + 1","1","ln x","1/x"],c:0,
+ e:"Правило произведения: (x)′·ln x + x·(1/x) = ln x + 1."},
+{"q": "Find solution of the Cauchy problem: y″ − 5y′ + 4y = 0, y(0) = 5, y′(0) = 8", "o": ["y = 4eˣ + e⁴ˣ", "y = eˣ + 4e⁻ˣ", "y = e²ˣ − 1", "y = e⁴ˣ − eˣ", "y = e²ˣ + 1"], "c": 0, "e": "Корни r = 1 и r = 4. Из C₁ + C₂ = 5 и C₁ + 4C₂ = 8 получаем C₁ = 4, C₂ = 1."},
+{"q": "Evaluate ∫ √x / x³ dx", "o": ["(4/3)x²√x + C", "−2/(3x√x) + C", "3x²√x + C", "4/(3x²√x) + C"], "c": 1, "e": "∫x^(−5/2) dx = −(2/3)x^(−3/2) + C."},
+{"q": "Investigate the convergence of the series Σ ((5n − 1)/(5n))^(n²)", "o": ["diverges", "conditionally converges", "converges", "no answer"], "c": 2, "e": "Признак Коши: корень n-й степени равен (1 − 1/(5n))ⁿ → e^(−1/5) < 1."},
+{"q": "c = lim<sub>x→∞</sub> (3x³ + 5x² − 16x − 12)/(2x³ + 3x² − 11x − 6)", "o": ["c = 3", "c = 0", "c = 2", "c = 1,5", "c = 0,5"], "c": 3, "e": "Отношение старших коэффициентов: 3/2."},
+{"q": "Expand using partial fractions: (2x − 5)/((x² − x)(x² − 9))", "o": ["(Ax+B)/(x²−x) + C/(x−3) + D/(x+3)", "A/x + B/(x−1) + (Cx+D)/(x²−9)", "(Ax+B)/(x²−x) + (Cx+D)/(x²−9)", "A/x + (Bx+C)/(x²−x) + (Dx+E)/(x²−9)", "A/x + B/(x−1) + C/(x−3) + D/(x+3)"], "c": 4, "e": "Знаменатель равен x(x−1)(x−3)(x+3): четыре линейных множителя."},
+{"q": "Find the local extrema of y = x²e⁻ˣ", "o": ["y_max = 1, y_min = 4e⁻²", "y_min = 0, y_max = 4e⁻²", "y_min = 1, y_max = e⁻²", "y_max = 0, y_min = 4e⁻²"], "c": 1, "e": "y′ = x(2 − x)e⁻ˣ: минимум при x = 0, максимум при x = 2."},
+{"q": "Determine domain: y = 4/√(2 − x) + ln 3x", "o": ["[2; ∞)", "(−∞; 2)", "(0; 2)", "(0; 2]"], "c": 2, "e": "Нужны 2 − x > 0 и 3x > 0."},
+{"q": "Find dy/dx if x²y + 3xy³ − x = 7", "o": ["(1 − 2x − 3y³x)/(x² + 9y)", "(1 + 2xy + 3y³)/(x² + 9xy²)", "(7 − 2xy)/(x² + 9y²)", "(1 − 2xy − 3y³)/(x² + 9xy²)"], "c": 3, "e": "2xy + x²y′ + 3y³ + 9xy²y′ − 1 = 0."},
+{"q": "Find the sum of the series Σ<sub>n=1</sub><sup>∞</sup> 1/(n(n + 2))", "o": ["3/4", "1", "1/2", "3/2"], "c": 0, "e": "Телескопический ряд: (1/2)(1 + 1/2) = 3/4."},
+{"q": "Find lim<sub>x→0</sub> x·cot(x/2)", "o": ["0", "2", "1", "1/2"], "c": 1, "e": "cot(x/2) ≈ 2/x."},
+{"q": "How many discontinuity points does y = (2x − 3)/log₂|x| have?", "o": ["0", "1", "3", "2"], "c": 2, "e": "x = 0 (не определена) и x = ±1 (log₂|x| = 0)."},
+{"q": "∫<sub>−3</sub><sup>3</sup> x²√(9 − x²) dx", "o": ["π", "81π/4", "9π/2", "81π/8"], "c": 3, "e": "Замена x = 3 sin t даёт 81π/8."},
+{"q": "Solve: dx/dy = (1 + x²)/(1 + y²)", "o": ["arctg y = arctg x + C", "y = (y + C)/(Cy)", "y = x + C", "ln(1 + y²) = ln(1 + x²) + C"], "c": 0, "e": "Разделяем переменные: dy/(1 + y²) = dx/(1 + x²)."},
+{"q": "Find the general solution: x² − y² + 2xyy′ = 0", "o": ["1 = Cy/(x² − y²)", "x² + y² = Cx", "x² − y² = Cx", "x² + y² = C"], "c": 1, "e": "Замена u = y² даёт x·u′ − u = −x², откуда u = Cx − x²."},
+{"q": "Trial particular solution of y″ − y = 2eˣ", "o": ["y = Aeˣ", "y = Ax²eˣ", "y = Axeˣ", "y = Ax + B"], "c": 2, "e": "r = 1 является простым корнем, поэтому добавляется множитель x."},
+{"q": "lim<sub>n→∞</sub> (1 + 3/(2n))<sup>−n</sup>", "o": ["e^(3/2)", "e^(−2/3)", "1", "e^(−3/2)"], "c": 3, "e": "(1 + k/n)ⁿ → eᵏ, здесь степень отрицательная."},
+{"q": "Find vertical and horizontal asymptotes of f(x) = (4x + 5)/(4x² − 9)", "o": ["x = ±3/2, y = 0", "x = ±3/2, y = −5/9", "x = ±2/3, y = 0", "x = 3/2, y = 1"], "c": 0, "e": "Знаменатель равен 0 при x = ±3/2; степень числителя меньше."},
+{"q": "Take derivative: y = cos⁴x", "o": ["cos³x·sin x", "4cos³x", "−4cos³x·sin x", "4sin³x", "4cos³x·sin x"], "c": 2, "e": "Цепное правило."},
+{"q": "Find y′(1) if y = ln(x² + 5)", "o": ["0", "1", "2", "1/3", "3"], "c": 3, "e": "y′ = 2x/(x² + 5) = 2/6."},
+{"q": "Let f(x) = xeˣ. Find f′(x)", "o": ["xeˣ", "(x − 1)eˣ", "eˣ", "(x + 1)eˣ"], "c": 3, "e": "Правило произведения."},
+{"q": "Solve y′ = x/y", "o": ["y² = x² + C", "y = Ceˣ", "y² = 2x + C", "y = x + C", "y = x² + C"], "c": 0, "e": "y dy = x dx."},
+{"q": "Solve y′ = 2xy", "o": ["y = e²ˣ + C", "y = Ce^(x²)", "y = C + x²", "y = Cx²", "y = Ce²ˣ"], "c": 1, "e": "dy/y = 2x dx."},
+{"q": "lim<sub>x→0</sub> ln(1 + 4x)/x", "o": ["ln 4", "e⁴", "4", "0", "1"], "c": 2, "e": "ln(1 + 4x) ≈ 4x."},
+{"q": "lim<sub>x→0</sub> (1 − cos 3x)/x²", "o": ["9", "0", "3", "9/2", "3/2"], "c": 3, "e": "1 − cos t ≈ t²/2."},
+{"q": "Find the range of y = 2 − x²", "o": ["(−∞; 2]", "(−∞; +∞)", "(−∞; 0)", "[2; +∞)"], "c": 0, "e": "Наибольшее значение 2."},
+{"q": "Find the domain of y = log₅(−x)", "o": ["(0; +∞)", "(−∞; 0)", "(−5; 5)", "(−∞; +∞)"], "c": 1, "e": "Нужно −x > 0."},
+{"q": "Expand using partial fractions: (2x² + 7x + 3)/((x − 1)(x² + 4))", "o": ["(Ax+B)/(x−1) + (Cx+D)/(x²+4)", "A/(x−1) + (Bx+C)/(x²+4)", "A/(x−1) + B/(x²+4)", "(Ax+B)/(x−1) + C/(x²+4)", "A/(x−1) + B/(x+2) + C/(x−2)"], "c": 1, "e": "x² + 4 не раскладывается, числитель линейный."},
+{"q": "Solve y″ + 4y′ + 4y = 0", "o": ["y = (C₁ + C₂x)e⁻⁴ˣ", "y = C₁e²ˣ + C₂e⁻²ˣ", "y = (C₁ + C₂x)e²ˣ", "y = (C₁ + C₂x)e⁻²ˣ"], "c": 3, "e": "Двойной корень r = −2."},
+{"q": "Solve y″ + y = 0", "o": ["y = C₁cos x + C₂sin x", "y = C₁cos 2x + C₂sin 2x", "y = C₁e²ˣ + C₂e⁻²ˣ", "y = C₁eˣ + C₂e⁻ˣ"], "c": 0, "e": "Корни r = ±i."},
+{"q": "Where is y = x³/3 − 2x² + 3x − 9 decreasing?", "o": ["(−∞; 1) ∪ (3; ∞)", "(−1; 3)", "(−∞; 3)", "(1; ∞)", "(1; 3)"], "c": 4, "e": "y′ = (x − 1)(x − 3) < 0."},
+{"q": "Where is y = 2x² − ln x increasing?", "o": ["(0,5; +∞)", "(0; 0,5)", "(−∞; 0,5)", "(−∞; 0)", "(0; +∞)"], "c": 0, "e": "y′ = (4x² − 1)/x > 0 при x > 0,5."},
+{"q": "Where is y = x³ − 6x² + 9x concave up?", "o": ["(4; ∞)", "(2; ∞)", "(−∞; 2)", "(−∞; 4)", "(−∞; −2)"], "c": 1, "e": "y″ = 6x − 12 > 0."},
+{"q": "Evaluate ∫ x²/√(2x³ − 1) dx", "o": ["3x/(2√(2x³ − 1)) + C", "√(2x³ − 1)/(2x) + C", "√(2x³ − 1)/3 + C", "−1/(2√(2x³ − 1)) + C", "3/(2√(2x³ − 1)) + C"], "c": 2, "e": "Замена u = 2x³ − 1, du = 6x² dx."},
+{"q": "Expand using partial fractions: (3x + 5)/(x(x − 1)²)", "o": ["(Ax+B)/(x(x−1)²)", "A/x + B/(x−1) + C/(x−1)²", "A/x + B/(x−1)", "A/x² + B/(x−1) + C/(x−1)²"], "c": 1, "e": "Кратный множитель требует обе степени."},
+{"q": "Find all elements of B = {x ∈ R: x³ − 3x² + 2x = 0}", "o": ["{−3, 3, 4}", "{−2, −1, 0}", "{0, 1, 2}", "{3, 4, 5}"], "c": 2, "e": "x(x − 1)(x − 2) = 0."},
+{"q": "A = {x: x² − x − 2 &lt; 0}, B = {x: 6x − x² ≥ 0}. Find B∖A", "o": ["−1 ≤ x &lt; 4", "−1 &lt; x &lt; 0", "−1 &lt; x ≤ 6", "2 ≤ x ≤ 6"], "c": 3, "e": "A = (−1; 2), B = [0; 6]."},
+{"q": "Find the vertical asymptote of y = (x − 2)/(x² − 4)", "o": ["x = −2", "нет вертикальных асимптот", "x = 2, x = −2", "x = 2"], "c": 0, "e": "После сокращения остаётся 1/(x + 2)."},
+{"q": "Find the vertical asymptotes of y = (x² − 4)/(x² − 1)", "o": ["only x = 1", "no vertical asymptotes", "x = 1, x = −1", "x = −2", "x = 2"], "c": 2, "e": "Знаменатель равен 0 при x = ±1."},
+{"q": "Find the horizontal asymptote of y = (3x² + 1)/(x² − 4)", "o": ["y = 1", "y = −3", "y = 0", "y = 3", "no horizontal asymptote"], "c": 3, "e": "Отношение старших коэффициентов."},
+{"q": "A = {1, 2, 3, 4}, B = {3, 4, 5}, C = {7, 8}. Find (A ∩ B) ∪ C", "o": ["{3, 4}", "{1, 2, 7, 8}", "{1, 2, 3, 4, 5, 7, 8}", "{3, 4, 7, 8}"], "c": 3, "e": "Сначала пересечение, потом объединение."},
+{"q": "lim<sub>x→0</sub> (e⁵ˣ − 1)/x", "o": ["5", "1", "0", "e⁵"], "c": 0, "e": "eᵗ − 1 ≈ t."},
+{"q": "Where is y = xe⁻ˣ decreasing?", "o": ["(−∞; 1)", "(1; +∞)", "(0; 1)", "(−∞; 0)"], "c": 1, "e": "y′ = (1 − x)e⁻ˣ < 0."},
+{"q": "Solve y′ + 3y = 0", "o": ["y = Ce³ˣ", "y = C − 3x", "y = Ce⁻³ˣ", "y = Cx⁻³"], "c": 2, "e": "dy/y = −3 dx."},
+{"q": "Solve y″ − 6y′ + 9y = 0", "o": ["y = (C₁ + C₂x)e⁻³ˣ", "y = C₁e³ˣ + C₂e⁻³ˣ", "y = C₁eˣ + C₂e⁹ˣ", "y = (C₁ + C₂x)e³ˣ"], "c": 3, "e": "Двойной корень r = 3."},
+{"q": "Solve y′ + y = e²ˣ", "o": ["y = e²ˣ/3 + Ce⁻ˣ", "y = e²ˣ + Ce⁻ˣ", "y = e²ˣ/2 + C", "y = Ce²ˣ"], "c": 0, "e": "Частное решение Ae²ˣ: 3A = 1."}
+];
+var app=document.getElementById('app'),sub=document.getElementById('sub');
+var order,idx,score,wrong,locked;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(list){order=shuffle(list);idx=0;score=0;wrong=[];locked=false;sub.textContent=order.length+' вопросов. Ответ проверяется сразу после выбора.';render()}
+function all(){return Q.map(function(_,i){return i})}
+function render(){
+  if(idx>=order.length){return done()}
+  var n=Q[order[idx]],opts=shuffle(n.o.map(function(t,i){return{t:t,i:i}}));
+  var pct=Math.round(idx/order.length*100);
+  var h='<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="meta"><span>Вопрос '+(idx+1)+' из '+order.length+'</span><span>Верно: '+score+'</span></div>'+
+   '<div class="card"><p class="q">'+n.q+'</p><div class="opts" id="opts">';
+  opts.forEach(function(o,k){h+='<button class="opt" data-i="'+o.i+'"><span class="k">'+'ABCDE'[k]+'</span><span class="t m">'+o.t+'</span></button>'});
+  h+='</div><div id="fb"></div></div>';
+  app.innerHTML=h;locked=false;
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(b){b.addEventListener('click',function(){pick(b,n)})});
+  window.scrollTo(0,0);
+}
+function pick(b,n){
+  if(locked)return;locked=true;
+  var chosen=+b.getAttribute('data-i'),ok=chosen===n.c;
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'),function(x){
+    x.disabled=true;var i=+x.getAttribute('data-i');
+    if(i===n.c)x.classList.add('ok');else if(x===b)x.classList.add('no');
+  });
+  if(ok)score++;else wrong.push(order[idx]);
+  var last=idx===order.length-1;
+  document.getElementById('fb').innerHTML='<div class="fb '+(ok?'good':'bad')+'"><b>'+(ok?'Верно.':'Неверно.')+'</b>'+n.e+
+   (n.rec?'<div class="note">На скриншоте часть вариантов была обрезана, поэтому они восстановлены по условию.</div>':'')+'</div>'+
+   '<div class="row"><button class="btn" id="next">'+(last?'Показать результат':'Дальше')+'</button></div>';
+  var nx=document.getElementById('next');nx.focus();
+  nx.addEventListener('click',function(){idx++;render()});
+}
+function done(){
+  var tot=order.length,p=Math.round(score/tot*100);
+  var h='<div class="bar"><i style="width:100%"></i></div><div class="card"><div class="meta"><span>Результат</span></div>'+
+   '<div class="score">'+score+' из '+tot+'</div><div>'+p+'% верных ответов.</div>';
+  if(wrong.length){
+    h+='<ul class="miss">';
+    wrong.forEach(function(i){var n=Q[i];h+='<li>'+n.q+'<div class="a m">Верный ответ: '+n.o[n.c]+'</div></li>'});
+    h+='</ul>';
+  }
+  h+='<div class="row">';
+  if(wrong.length)h+='<button class="btn" id="again">Повторить ошибки ('+wrong.length+')</button>';
+  h+='<button class="btn'+(wrong.length?' alt':'')+'" id="all">Пройти заново</button></div></div>';
+  app.innerHTML=h;
+  var a=document.getElementById('again');if(a)a.addEventListener('click',function(){start(wrong.slice())});
+  document.getElementById('all').addEventListener('click',function(){start(all())});
+  window.scrollTo(0,0);
+}
+start(all());
+</script>
+</body>
+</html>
